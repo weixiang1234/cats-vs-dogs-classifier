@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf1">
+  <title>Cats vs Dogs · Image classifier</title>
+  <link rel="icon" href="/static/paw.svg">
+  <link rel="preload" href="/static/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/static/paw.svg" width="41" height="41" alt="">Cats vs Dogs</div>
+    <button class="about" type="button" aria-haspopup="dialog" aria-controls="details">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5"/><path d="M12 16v-5m0-3v-.2"/>
+      </svg>
+      How it works
+    </button>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Cat or <span>dog<svg viewBox="0 0 160 20" aria-hidden="true">
+        <path d="M4 17Q63 -3 154 10" stroke="#ffa93a" stroke-width="7"/>
+      </svg></span>?</h1>
+      <p>Upload a photo of one pet to see the model’s prediction and scores.</p>
+      <img class="pets" width="1536" height="1024" src="/static/pets.webp" alt="">
+    </section>
+
+    <section class="classifier" aria-label="Photo classifier">
+      <div class="panel">
+        <div id="drop-zone">
+          <div id="prompt">
+            <img src="/static/photo.svg" width="104" height="84" alt="">
+            <h2>Drop a photo here</h2>
+            <p id="formats">JPG, PNG or WebP &middot; Up to 10 MB</p>
+            <button class="primary" type="button" id="choose" aria-describedby="formats">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+              </svg>
+              Choose photo
+            </button>
+            <input type="file" hidden accept="image/jpeg,image/png,image/webp" data-limit="{{ max_bytes }}" id="file">
+          </div>
+          <div id="busy" hidden role="status">Classifying photo…</div>
+          <div id="result" hidden>
+            <div class="summary">
+              <img id="preview" alt="Selected photo">
+              <div>
+                <p>Prediction</p>
+                <h2 tabindex="-1" id="prediction"></h2>
+              </div>
+            </div>
+            <div class="scores">
+              {% for name in ("cat", "dog") %}
+              <label>{{ name | capitalize }}
+                <progress id="{{ name }}" max="1"></progress>
+                <span id="{{ name }}-score"></span>
+              </label>
+              {% endfor %}
+            </div>
+            <button class="primary" type="button" id="reset">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 .2 6"/></svg>
+              Try another photo
+            </button>
+          </div>
+        </div>
+        <p id="error" role="alert"></p>
+        <h3>Try an example</h3>
+        <div class="examples">
+          {% for file, description in [
+            ("tabby", "Orange tabby"),
+            ("retriever", "Golden retriever puppy"),
+            ("grey", "Grey cat"),
+            ("collie", "Border collie")
+          ] %}
+          <button type="button" aria-label="Classify example {{ loop.index }}: {{ description }}">
+            <img src="/static/examples/{{ file }}.jpg" alt="{{ description }}" width="88" height="80">
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      <p class="privacy">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="10" width="14" height="11" rx="2.5"/>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/>
+        </svg>
+        Processed locally. Photos aren’t saved.
+      </p>
+      <noscript>Enable JavaScript to use the photo picker.</noscript>
+    </section>
+  </main>
+
+  <dialog id="details" aria-labelledby="how">
+    <div class="dialog-heading">
+      <h2 id="how">How it works</h2>
+      <button type="button" aria-label="Close" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <p>Choose a clear photo of one cat or dog. The local app converts it to RGB and resizes it to 224 × 224 pixels.</p>
+    <p>A ResNet-18 model trained on Oxford-IIIT Pet gives the photo a dog score. A score of 50% or more means dog. The rest goes to cat.</p>
+    <p>Scores express the model’s preference. It can make confident mistakes, especially with other animals or more than one pet.</p>
+    <p>Still images only, up to 10 MB and 24 megapixels. The app processes each photo in memory on this computer.</p>
+  </dialog>
+</body>
+</html>
